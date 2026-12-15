@@ -154,14 +154,59 @@ def test_get_case_and_compliance_summary(tmp_path: Path):
     )
     store.append(rec3)
 
+    # Title Case risk_level emitted by TriageClassification & workflows
+    rec4 = AuditRecordIn(
+        case_id="CASE-203",
+        record_type="triage",
+        triage_tier="TIER_3",
+        risk_level="Red",
+        phi_leak_detected=False,
+        rag_confidence=0.82,
+        citations=["RUNBOOK-HIPAA#S3"],
+        escalated=True,
+        compliance_decision="REQUIRES_REVIEW",
+        hitl_decision=None,
+        reviewer_name=None,
+        reviewer_notes=None,
+    )
+    store.append(rec4)
+
     case_201_records = store.get_case("CASE-201")
     assert len(case_201_records) == 2
     for r in case_201_records:
         assert r["case_id"] == "CASE-201"
 
     summary = store.compliance_summary()
-    assert summary["total_records"] == 3
-    assert summary["escalated_records"] == 2
-    assert summary["red_risk_records"] == 2
+    assert summary["total_records"] == 4
+    assert summary["escalated_records"] == 3
+    # Verifies both uppercase "RED" (from rec1, rec2) and Title Case "Red" (from rec4) are counted
+    assert summary["red_risk_records"] == 3
     assert summary["phi_leak_records"] == 1
     assert summary["chain_valid"] is True
+
+
+def test_compliance_summary_case_insensitive_red_risk(tmp_path: Path):
+    db_file = tmp_path / "audit.db"
+    store = AuditStore(db_file)
+
+    for case_id, risk in [("CASE-A", "RED"), ("CASE-B", "Red"), ("CASE-C", "red"), ("CASE-D", "Yellow")]:
+        store.append(
+            AuditRecordIn(
+                case_id=case_id,
+                record_type="triage",
+                triage_tier="TIER_2",
+                risk_level=risk,
+                phi_leak_detected=False,
+                rag_confidence=0.9,
+                citations=[],
+                escalated=False,
+                compliance_decision="APPROVED",
+                hitl_decision=None,
+                reviewer_name=None,
+                reviewer_notes=None,
+            )
+        )
+
+    summary = store.compliance_summary()
+    assert summary["total_records"] == 4
+    assert summary["red_risk_records"] == 3

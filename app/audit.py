@@ -219,7 +219,7 @@ class AuditStore:
             cursor.execute("SELECT COUNT(*) AS count FROM audit_log WHERE escalated = 1")
             escalated = cursor.fetchone()["count"]
 
-            cursor.execute("SELECT COUNT(*) AS count FROM audit_log WHERE risk_level = 'RED'")
+            cursor.execute("SELECT COUNT(*) AS count FROM audit_log WHERE UPPER(risk_level) = 'RED'")
             red_risk = cursor.fetchone()["count"]
 
             cursor.execute("SELECT COUNT(*) AS count FROM audit_log WHERE phi_leak_detected = 1")
