@@ -158,6 +158,10 @@ def classify_intake(
     """Classify a redacted intake case via local Ollama with deterministic fallback."""
     ollama_base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
     ollama_model = os.getenv("OLLAMA_MODEL", "qwen2.5-coder:3b")
+    try:
+        ollama_timeout = float(os.getenv("OLLAMA_TIMEOUT_SECONDS", "30.0"))
+    except ValueError:
+        ollama_timeout = 30.0
 
     user_prompt = (
         f"Requested Accommodation: {requested_accommodation}\n"
@@ -182,7 +186,7 @@ def classify_intake(
         response = httpx.post(
             f"{ollama_base_url}/api/chat",
             json=payload,
-            timeout=15.0,
+            timeout=ollama_timeout,
         )
         response.raise_for_status()
         body = response.json()

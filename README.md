@@ -96,24 +96,29 @@ Open self-hosted n8n at `http://localhost:5678` and complete the initial local o
 
 ### 4. Smoke-Test Local End-to-End Triage
 
+**Fast Green-path smoke test (immediate `202 Accepted` + Clinical HITL `resumeUrl`):**
+
 ```bash
 curl -i -X POST http://localhost:5678/webhook/intake-triage \
   -H "Content-Type: application/json" \
-  -d '{
-    "caseId": "CASE-LOCAL-001",
-    "intakeChannel": "portal",
-    "applicantAlias": "Synthetic-Applicant-01",
-    "requestedAccommodation": "Wheelchair ramp access for outpatient clinic",
-    "rawNotes": "Synthetic applicant SSN 123-45-6789 requests wheelchair ramp access for weekly physical therapy.",
-    "documentsAttached": ["provider_referral.pdf"]
-  }'
+  -d @data/fixtures/case_green_routine.json
 ```
 
-- Expect HTTP `202 Accepted` with `phiLeakDetected: true`, `riskLevel: "Red"`, `escalated: true`, and a `resumeUrl` for the Clinical HITL Review form.
-- After completing the Compliance HITL and Clinical HITL forms, verify the SHA-256 hash-chained SQLite audit trail:
+- Expect HTTP `202 Accepted` with `triageTier: "Routine"`, `riskLevel: "Green"`, `escalated: false`, and a `resumeUrl` for the Clinical HITL Review form.
+- Open the `resumeUrl` in your browser to submit the HITL review decision, then verify the SHA-256 hash-chained SQLite audit trail:
   ```bash
   curl -s http://localhost:8000/audit/summary/compliance
   ```
+
+**Red-risk compliance escalation test (synthetic PHI + urgent flag):**
+
+```bash
+curl -i -X POST http://localhost:5678/webhook/intake-triage \
+  -H "Content-Type: application/json" \
+  -d @data/fixtures/case_red_phi_urgent.json
+```
+
+- Because Workflow 1 invokes **Workflow 2 (Compliance Escalation Sub-Workflow)** synchronously at the Risk Gate, the Red-risk execution pauses first at Workflow 2's **Compliance HITL Sign-Off Form** (open the active execution in the n8n **Executions** tab to approve/sign off), then returns `202 Accepted` with the Clinical HITL `resumeUrl`.
 
 ---
 
