@@ -1,0 +1,1079 @@
+{
+  "id": "aPBsl3vOAPbSYVO4",
+  "name": "Triage clinical accommodation intake",
+  "active": true,
+  "publicationStatus": {
+    "status": "published",
+    "versionId": "03c17bf7-8377-4bcc-8355-1f6aa4a285b6",
+    "liveVersionId": "03c17bf7-8377-4bcc-8355-1f6aa4a285b6",
+    "pendingVersionId": null,
+    "triggers": [
+      {
+        "nodeId": "7d4a15e7-d4ba-4765-b9f1-aa7913ac2870",
+        "status": "activated",
+        "errorMessage": null
+      },
+      {
+        "nodeId": "f8185c57-9a6c-4494-bf9e-95bbbaf6c1ce",
+        "status": "activated",
+        "errorMessage": null
+      }
+    ],
+    "errorMessage": null
+  },
+  "isArchived": false,
+  "versionId": "03c17bf7-8377-4bcc-8355-1f6aa4a285b6",
+  "activeVersionId": "03c17bf7-8377-4bcc-8355-1f6aa4a285b6",
+  "triggerCount": 1,
+  "nodeCount": 17,
+  "createdAt": "2026-12-15T08:00:13.290Z",
+  "updatedAt": "2026-12-15T08:02:35.684Z",
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "tags": [
+    {
+      "id": "IYD79qpysXABlB8P",
+      "name": "healthcare"
+    },
+    {
+      "id": "kRz0IqMGSfbQ1juI",
+      "name": "hitl"
+    },
+    {
+      "id": "YreyuBbybFMLic7U",
+      "name": "triage"
+    }
+  ],
+  "parentFolderId": "RpIaiXo1h0X1zI6Y",
+  "description": "Triages synthetic clinical accommodation intakes via POST /intake-triage: validates payload, redacts PHI, scores CMS/ADA RAG, classifies via Gateway Gemini, escalates Yellow/Red to compliance sub-workflow, pauses for HITL review, and logs audit.",
+  "scopes": [
+    "execution:delete",
+    "execution:list",
+    "execution:read",
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true,
+  "connections": {
+    "Receive Intake Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Intake Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Intake Payload": {
+      "main": [
+        [
+          {
+            "node": "Redact Synthetic PHI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400 Invalid Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redact Synthetic PHI": {
+      "main": [
+        [
+          {
+            "node": "Read Eligibility Guidelines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Eligibility Guidelines": {
+      "main": [
+        [
+          {
+            "node": "Score Eligibility RAG",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 500 Internal Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Eligibility RAG": {
+      "main": [
+        [
+          {
+            "node": "Classify Clinical Triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Clinical Triage": {
+      "main": [
+        [
+          {
+            "node": "Check Escalation Risk",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 500 Internal Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Triage Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classify Clinical Triage",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Classify Clinical Triage",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Triage Fixer": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Triage Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Escalation Risk": {
+      "main": [
+        [
+          {
+            "node": "Escalate to Compliance Sub-Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Normalize Triage Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalate to Compliance Sub-Workflow": {
+      "main": [
+        [
+          {
+            "node": "Normalize Triage Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 500 Internal Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Triage Context": {
+      "main": [
+        [
+          {
+            "node": "Respond 202 Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond 202 Accepted": {
+      "main": [
+        [
+          {
+            "node": "Clinical HITL Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clinical HITL Review": {
+      "main": [
+        [
+          {
+            "node": "Log Triage Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "f8185c57-9a6c-4494-bf9e-95bbbaf6c1ce",
+      "name": "Receive Intake Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        384
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "intake-triage",
+        "authentication": "none",
+        "responseMode": "responseNode"
+      },
+      "webhookId": "f43ef784-f5d6-477c-a447-a581eb4b561b"
+    },
+    {
+      "id": "6a798dcc-340a-49a0-ba1a-b1dd03340c35",
+      "name": "Validate Intake Payload",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        384
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "check-case-id",
+              "leftValue": "={{ String($(\"Receive Intake Webhook\").first().json.body?.caseId || \"\").trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            },
+            {
+              "id": "check-raw-notes",
+              "leftValue": "={{ String($(\"Receive Intake Webhook\").first().json.body?.rawNotes || \"\").trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "46fb8ac9-ca9d-497b-a210-55ea7bc48e1e",
+      "name": "Redact Synthetic PHI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        416
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const body = $('Receive Intake Webhook').first().json.body || {};\nconst rawNotes = String(body.rawNotes || '');\nconst requestedAccommodation = String(body.requestedAccommodation || 'Not specified');\nconst documentsAttached = Array.isArray(body.documentsAttached) ? body.documentsAttached : [];\n\nconst patterns = [\n  { label: 'SSN', regex: /\\b\\d{3}-\\d{2}-\\d{4}\\b/g, token: '[REDACTED_SSN]' },\n  { label: 'DOB', regex: /\\b(?:DOB[:\\s]*)?(?:0?[1-9]|1[0-2])[\\/\\-](?:0?[1-9]|[12]\\d|3[01])[\\/\\-](?:19|20)\\d{2}\\b/gi, token: '[REDACTED_DOB]' },\n  { label: 'PHONE', regex: /(?:\\+1[-.\\s]?)?(?:\\(\\d{3}\\)|\\b\\d{3})[-.\\s]?\\d{3}[-.\\s]?\\d{4}\\b/g, token: '[REDACTED_PHONE]' },\n  { label: 'EMAIL', regex: /\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b/g, token: '[REDACTED_EMAIL]' },\n  { label: 'MRN', regex: /\\bMRN[-:\\s#]*\\d{4,10}\\b/gi, token: '[REDACTED_MRN]' }\n];\n\nlet redactedNotes = rawNotes;\nconst matchedLabels = [];\nlet redactedCount = 0;\n\nfor (const p of patterns) {\n  const matches = redactedNotes.match(p.regex);\n  if (matches && matches.length > 0) {\n    matchedLabels.push(p.label);\n    redactedCount += matches.length;\n    redactedNotes = redactedNotes.replace(p.regex, p.token);\n  }\n}\n\nreturn [\n  {\n    json: {\n      caseId: String(body.caseId || '').trim(),\n      intakeChannel: String(body.intakeChannel || 'portal'),\n      applicantAlias: String(body.applicantAlias || 'Synthetic-Applicant'),\n      redactedNotes,\n      requestedAccommodation,\n      documentsAttached,\n      phiLeakDetected: matchedLabels.length > 0,\n      redactedFields: matchedLabels.length > 0 ? matchedLabels.join(', ') : 'none',\n      redactedCount\n    }\n  }\n];"
+      },
+      "notes": "Deterministic synthetic PHI redactor (SSN, DOB, phone, email, MRN) for Cloud-native execution; local variant delegates to FastAPI /redact."
+    },
+    {
+      "id": "6e5153da-c0a0-4de0-bf38-f6567edb7a5c",
+      "name": "Read Eligibility Guidelines",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        416
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gyorpG20zCi4fXTp",
+          "cachedResultName": "eligibility_guidelines"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "8c30f957-e0dd-4cbb-9c3d-b32edec5b068",
+      "name": "Score Eligibility RAG",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        336
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const intake = $('Redact Synthetic PHI').first().json;\nconst rows = $('Read Eligibility Guidelines').all().map((item) => item.json);\n\nconst queryText = (intake.redactedNotes + ' ' + intake.requestedAccommodation).toLowerCase();\nconst queryTokens = new Set(\n  queryText\n    .replace(/[^a-z0-9\\s-]/g, ' ')\n    .split(/\\s+/)\n    .filter((t) => t.length >= 4)\n);\n\nconst scored = rows.map((row) => {\n  let keywords = [];\n  try {\n    keywords = JSON.parse(row.keywords_object || '[]');\n  } catch (e) {\n    keywords = [];\n  }\n  let score = 0;\n  for (const kw of keywords) {\n    const k = String(kw).toLowerCase();\n    if (queryText.includes(k)) {\n      score += 3;\n    } else {\n      const kwTokens = k.split(/\\s+/).filter((t) => t.length >= 4);\n      for (const kt of kwTokens) {\n        if (queryTokens.has(kt)) score += 1;\n      }\n    }\n  }\n  const contentLower = String(row.content || '').toLowerCase();\n  let contentHits = 0;\n  for (const qt of queryTokens) {\n    if (contentLower.includes(qt)) contentHits += 1;\n  }\n  score += Math.min(contentHits, 4) * 0.5;\n  return {\n    sectionId: row.sectionId,\n    title: row.title,\n    category: row.category,\n    content: row.content,\n    score: Number(score.toFixed(2))\n  };\n}).sort((a, b) => b.score - a.score);\n\nconst top = scored.slice(0, 3);\nconst topScore = top.length > 0 ? top[0].score : 0;\nconst secondScore = top.length > 1 ? top[1].score : 0;\nconst hasDocs = Array.isArray(intake.documentsAttached) && intake.documentsAttached.length > 0;\nconst rawConf = Math.min(0.98, (topScore * 0.08 + secondScore * 0.03) + (hasDocs ? 0.15 : -0.1));\nconst ragConfidence = Number(Math.max(0.15, Math.min(0.98, rawConf)).toFixed(2));\n\nconst citations = top.filter((r) => r.score >= 2).map((r) => r.sectionId);\nconst finalCitations = citations.length > 0 ? citations : [top[0].sectionId];\nconst ragContext = top\n  .map((r) => r.sectionId + ' ' + r.title + ' (score ' + r.score + '): ' + r.content)\n  .join('\\n\\n');\n\nreturn [\n  {\n    json: {\n      caseId: intake.caseId,\n      ragConfidence,\n      citations: finalCitations,\n      ragContext\n    }\n  }\n];"
+      },
+      "notes": "Multi-source aggregation across all eligibility_guidelines Data Table rows and the redacted intake to compute keyword/token overlap RAG citations and ragConfidence (0.0-1.0)."
+    },
+    {
+      "id": "e0d76816-1ece-471d-b9aa-d252282f5df4",
+      "name": "Classify Clinical Triage",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1280,
+        336
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ \"Classify this synthetic healthcare accommodation intake using ONLY the retrieved CMS/ADA guidelines.\\n\\nRedacted Intake:\\n\" + $(\"Redact Synthetic PHI\").first().json.toJsonString() + \"\\n\\nRAG Confidence: \" + $(\"Score Eligibility RAG\").first().json.ragConfidence + \"\\n\\nRetrieved Guidelines:\\n\" + $(\"Score Eligibility RAG\").first().json.ragContext + \"\\n\\nRules:\\n- If acute symptoms/emergency/chest pain/shortness of breath/crisis appear -> urgentClinicalFlag=true, triageTier=Expedited, riskLevel=Red.\\n- If phiLeakDetected is true -> riskLevel=Red.\\n- If documentsAttached is empty OR request is vague/incomplete OR ragConfidence < 0.6 -> triageTier=Missing Docs, riskLevel=Yellow (unless Red).\\n- If clear routine accommodation with referral documentation and no acute distress or PHI leak -> triageTier=Routine, riskLevel=Green, urgentClinicalFlag=false.\\n- Cite exact [SECTION-ID] tags in citedSummary.\" }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "You are a clinical accommodation triage specialist. Return strict JSON matching the schema. Always cite exact [SECTION-ID] guideline tags in citedSummary. Never hallucinate PHI."
+            }
+          ]
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "352fdb95-9309-4d48-b90e-36e006d890ba",
+      "name": "Gemini Triage Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1248,
+        560
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {
+          "temperature": 0.1
+        }
+      }
+    },
+    {
+      "id": "dc7a36b8-3f1d-44c4-b043-f3169089a48f",
+      "name": "Triage Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1376,
+        560
+      ],
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"triageTier\":{\"type\":\"string\",\"enum\":[\"Routine\",\"Expedited\",\"Missing Docs\"]},\"riskLevel\":{\"type\":\"string\",\"enum\":[\"Green\",\"Yellow\",\"Red\"]},\"urgentClinicalFlag\":{\"type\":\"boolean\"},\"citedSummary\":{\"type\":\"string\"},\"missingDocuments\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"recommendedAction\":{\"type\":\"string\"}},\"required\":[\"triageTier\",\"riskLevel\",\"urgentClinicalFlag\",\"citedSummary\",\"missingDocuments\",\"recommendedAction\"]}",
+        "autoFix": true
+      }
+    },
+    {
+      "id": "8cc6237f-d9d1-47f1-b502-60e7739c059d",
+      "name": "Gemini Triage Fixer",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1456,
+        768
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {
+          "temperature": 0
+        }
+      }
+    },
+    {
+      "id": "5bbbf282-e5b5-4ee1-85d6-2619d1a89b7d",
+      "name": "Check Escalation Risk",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1504,
+        144
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "phi-leak",
+              "leftValue": "={{ $(\"Redact Synthetic PHI\").first().json.phiLeakDetected }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "urgent-flag",
+              "leftValue": "={{ $(\"Classify Clinical Triage\").first().json.output.urgentClinicalFlag }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "non-green-risk",
+              "leftValue": "={{ $(\"Classify Clinical Triage\").first().json.output.riskLevel }}",
+              "rightValue": "Green",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "low-rag-conf",
+              "leftValue": "={{ $(\"Score Eligibility RAG\").first().json.ragConfidence }}",
+              "rightValue": 0.6,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "or"
+        }
+      }
+    },
+    {
+      "id": "10015ab4-e0cb-4a39-ac7d-b2103dd6574a",
+      "name": "Escalate to Compliance Sub-Workflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1728,
+        80
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fyqTghxf5N2A33OC",
+          "cachedResultName": "Escalate compliance guardrail incident"
+        },
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "caseId": "={{ $(\"Redact Synthetic PHI\").first().json.caseId }}",
+            "riskLevel": "={{ $(\"Classify Clinical Triage\").first().json.output.riskLevel }}",
+            "phiLeakDetected": "={{ $(\"Redact Synthetic PHI\").first().json.phiLeakDetected }}",
+            "urgentClinicalFlag": "={{ $(\"Classify Clinical Triage\").first().json.output.urgentClinicalFlag }}",
+            "ragConfidence": "={{ $(\"Score Eligibility RAG\").first().json.ragConfidence }}",
+            "redactedSummary": "={{ $(\"Classify Clinical Triage\").first().json.output.citedSummary }}",
+            "redactedFields": "={{ $(\"Redact Synthetic PHI\").first().json.redactedFields }}"
+          },
+          "schema": [
+            {
+              "id": "caseId",
+              "displayName": "caseId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "riskLevel",
+              "displayName": "riskLevel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phiLeakDetected",
+              "displayName": "phiLeakDetected",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "urgentClinicalFlag",
+              "displayName": "urgentClinicalFlag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ragConfidence",
+              "displayName": "ragConfidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "redactedSummary",
+              "displayName": "redactedSummary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "redactedFields",
+              "displayName": "redactedFields",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "3d5e0b9e-c473-48e0-887f-bdbd4a20c8cd",
+      "name": "Normalize Triage Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2000,
+        128
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "norm-case-id",
+              "name": "caseId",
+              "value": "={{ $(\"Redact Synthetic PHI\").first().json.caseId }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-channel",
+              "name": "intakeChannel",
+              "value": "={{ $(\"Redact Synthetic PHI\").first().json.intakeChannel }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-alias",
+              "name": "applicantAlias",
+              "value": "={{ $(\"Redact Synthetic PHI\").first().json.applicantAlias }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-tier",
+              "name": "triageTier",
+              "value": "={{ $(\"Classify Clinical Triage\").first().json.output.triageTier }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-risk",
+              "name": "riskLevel",
+              "value": "={{ $(\"Classify Clinical Triage\").first().json.output.riskLevel }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-phi",
+              "name": "phiLeakDetected",
+              "value": "={{ $(\"Redact Synthetic PHI\").first().json.phiLeakDetected }}",
+              "type": "boolean"
+            },
+            {
+              "id": "norm-urgent",
+              "name": "urgentClinicalFlag",
+              "value": "={{ $(\"Classify Clinical Triage\").first().json.output.urgentClinicalFlag }}",
+              "type": "boolean"
+            },
+            {
+              "id": "norm-rag-conf",
+              "name": "ragConfidence",
+              "value": "={{ $(\"Score Eligibility RAG\").first().json.ragConfidence }}",
+              "type": "number"
+            },
+            {
+              "id": "norm-citations",
+              "name": "citations",
+              "value": "={{ $(\"Score Eligibility RAG\").first().json.citations }}",
+              "type": "array"
+            },
+            {
+              "id": "norm-summary",
+              "name": "citedSummary",
+              "value": "={{ $(\"Classify Clinical Triage\").first().json.output.citedSummary }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-escalated",
+              "name": "escalated",
+              "value": "={{ Boolean($json.incidentId) }}",
+              "type": "boolean"
+            },
+            {
+              "id": "norm-inc-id",
+              "name": "complianceIncidentId",
+              "value": "={{ $json.incidentId || \"N/A\" }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-comp-sev",
+              "name": "complianceSeverity",
+              "value": "={{ $json.severity || \"None\" }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-comp-dec",
+              "name": "complianceDecision",
+              "value": "={{ $json.complianceDecision || \"Not Required (Green)\" }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "notes": "Convergence point after Risk Gate: normalizes both Green (non-escalated) and Yellow/Red (compliance-escalated) branches into one consistent shape for Respond 202, HITL form, and audit log."
+    },
+    {
+      "id": "bf038366-2ec4-4d19-b2af-23c16314928d",
+      "name": "Respond 400 Invalid Intake",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        608,
+        480
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: \"validation_error\", message: \"Missing required fields: caseId and rawNotes must be non-empty strings.\", requiredFields: [\"caseId\", \"rawNotes\"], optionalFields: [\"intakeChannel\", \"applicantAlias\", \"requestedAccommodation\", \"documentsAttached\"] }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "ab82ea83-e9fc-4dfe-9340-a136210e29d2",
+      "name": "Respond 202 Accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2224,
+        128
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: \"pending_hitl_review\", caseId: $(\"Normalize Triage Context\").first().json.caseId, triageTier: $(\"Normalize Triage Context\").first().json.triageTier, riskLevel: $(\"Normalize Triage Context\").first().json.riskLevel, phiLeakDetected: $(\"Normalize Triage Context\").first().json.phiLeakDetected, urgentClinicalFlag: $(\"Normalize Triage Context\").first().json.urgentClinicalFlag, ragConfidence: $(\"Normalize Triage Context\").first().json.ragConfidence, citations: $(\"Normalize Triage Context\").first().json.citations, citedSummary: $(\"Normalize Triage Context\").first().json.citedSummary, escalated: $(\"Normalize Triage Context\").first().json.escalated, complianceIncidentId: $(\"Normalize Triage Context\").first().json.complianceIncidentId, complianceDecision: $(\"Normalize Triage Context\").first().json.complianceDecision, resumeUrl: $execution.resumeFormUrl }) }}",
+        "options": {
+          "responseCode": 202
+        }
+      }
+    },
+    {
+      "id": "7d4a15e7-d4ba-4765-b9f1-aa7913ac2870",
+      "name": "Clinical HITL Review",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        2448,
+        128
+      ],
+      "parameters": {
+        "resume": "form",
+        "incomingAuthentication": "none",
+        "formTitle": "={{ \"Clinical Accommodation Triage Review: \" + $(\"Normalize Triage Context\").first().json.caseId }}",
+        "formDescription": "={{ \"Tier: \" + $(\"Normalize Triage Context\").first().json.triageTier + \" | Risk: \" + $(\"Normalize Triage Context\").first().json.riskLevel + \" | RAG Confidence: \" + $(\"Normalize Triage Context\").first().json.ragConfidence + \" | Citations: \" + $(\"Normalize Triage Context\").first().json.citations.join(\", \") + \" | Compliance: \" + $(\"Normalize Triage Context\").first().json.complianceDecision + \" (\" + $(\"Normalize Triage Context\").first().json.complianceIncidentId + \") | Summary: \" + $(\"Normalize Triage Context\").first().json.citedSummary }}",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Approve"
+                  },
+                  {
+                    "option": "Edit"
+                  },
+                  {
+                    "option": "Request Missing Docs"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reviewer Name",
+              "fieldType": "text",
+              "placeholder": "e.g. J. Chen (Triage Coordinator)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reviewer Notes",
+              "fieldType": "textarea",
+              "placeholder": "Record approval rationale, edits, or requested missing documents",
+              "requiredField": false
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 72,
+        "resumeUnit": "hours"
+      },
+      "notes": "Pauses workflow after 202 Accepted response so a human triage coordinator can approve, edit, or request missing docs before immutable audit logging.",
+      "webhookId": "24bb11d8-cdc6-4db9-bfa0-d760bc1a0647"
+    },
+    {
+      "id": "fbd22845-66be-48cb-815a-cfa56bb0a357",
+      "name": "Log Triage Audit",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2672,
+        128
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "rIR3iuqWaDzd9Ab7",
+          "cachedResultName": "triage_audit_log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "caseId": "={{ $(\"Normalize Triage Context\").first().json.caseId }}",
+            "intakeChannel": "={{ $(\"Normalize Triage Context\").first().json.intakeChannel }}",
+            "applicantAlias": "={{ $(\"Normalize Triage Context\").first().json.applicantAlias }}",
+            "triageTier": "={{ $(\"Normalize Triage Context\").first().json.triageTier }}",
+            "riskLevel": "={{ $(\"Normalize Triage Context\").first().json.riskLevel }}",
+            "phiLeakDetected": "={{ $(\"Normalize Triage Context\").first().json.phiLeakDetected }}",
+            "urgentClinicalFlag": "={{ $(\"Normalize Triage Context\").first().json.urgentClinicalFlag }}",
+            "ragConfidence": "={{ $(\"Normalize Triage Context\").first().json.ragConfidence }}",
+            "citations_object": "={{ JSON.stringify($(\"Normalize Triage Context\").first().json.citations) }}",
+            "citedSummary": "={{ $(\"Normalize Triage Context\").first().json.citedSummary }}",
+            "escalated": "={{ $(\"Normalize Triage Context\").first().json.escalated }}",
+            "complianceIncidentId": "={{ $(\"Normalize Triage Context\").first().json.complianceIncidentId }}",
+            "complianceSeverity": "={{ $(\"Normalize Triage Context\").first().json.complianceSeverity }}",
+            "complianceDecision": "={{ $(\"Normalize Triage Context\").first().json.complianceDecision }}",
+            "hitlDecision": "={{ $(\"Clinical HITL Review\").first().json[\"Decision\"] || \"Pending\" }}",
+            "reviewerName": "={{ $(\"Clinical HITL Review\").first().json[\"Reviewer Name\"] || \"Unassigned\" }}",
+            "reviewerNotes": "={{ $(\"Clinical HITL Review\").first().json[\"Reviewer Notes\"] || \"\" }}",
+            "loggedAt": "={{ DateTime.now().toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "caseId",
+              "displayName": "caseId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "intakeChannel",
+              "displayName": "intakeChannel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "applicantAlias",
+              "displayName": "applicantAlias",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "triageTier",
+              "displayName": "triageTier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "riskLevel",
+              "displayName": "riskLevel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phiLeakDetected",
+              "displayName": "phiLeakDetected",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "urgentClinicalFlag",
+              "displayName": "urgentClinicalFlag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ragConfidence",
+              "displayName": "ragConfidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "citations_object",
+              "displayName": "citations_object",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "citedSummary",
+              "displayName": "citedSummary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "escalated",
+              "displayName": "escalated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "complianceIncidentId",
+              "displayName": "complianceIncidentId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "complianceSeverity",
+              "displayName": "complianceSeverity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "complianceDecision",
+              "displayName": "complianceDecision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hitlDecision",
+              "displayName": "hitlDecision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewerName",
+              "displayName": "reviewerName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewerNotes",
+              "displayName": "reviewerNotes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "loggedAt",
+              "displayName": "loggedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "onError": "stopWorkflow",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "d545bc26-b3aa-4ca4-a650-7be7a2d224ee",
+      "name": "Respond 500 Internal Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2480,
+        288
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: \"internal_error\", message: $json.error?.message || $json.message || \"Unexpected error during clinical accommodation triage.\", caseId: $(\"Receive Intake Webhook\").first().json.body?.caseId || null }) }}",
+        "options": {
+          "responseCode": 500
+        }
+      }
+    }
+  ],
+  "nodeGroups": [
+    {
+      "id": "68094dbe-596e-4eb2-9813-3b26e1617e10",
+      "name": "PHI Redaction & Guideline Fetch",
+      "nodeNames": [
+        "Redact Synthetic PHI",
+        "Read Eligibility Guidelines"
+      ],
+      "description": "Redacts synthetic PHI (SSN/DOB/phone/email/MRN) and reads CMS/ADA eligibility_guidelines Data Table."
+    },
+    {
+      "id": "2e7d9fd4-81d0-4f55-b221-3b6cfbb60287",
+      "name": "RAG Scoring & AI Triage",
+      "nodeNames": [
+        "Score Eligibility RAG",
+        "Classify Clinical Triage",
+        "Gemini Triage Model",
+        "Triage Output Parser",
+        "Gemini Triage Fixer"
+      ],
+      "description": "Scores eligibility guideline relevance and classifies triageTier/riskLevel via Gateway Gemini with autoFix."
+    },
+    {
+      "id": "8b030cdc-04b7-4ffb-aed7-29a39fd1f6f0",
+      "name": "HITL Review & Audit Log",
+      "nodeNames": [
+        "Normalize Triage Context",
+        "Respond 202 Accepted",
+        "Clinical HITL Review",
+        "Log Triage Audit"
+      ],
+      "description": "Normalizes Green/Escalated branches, returns 202 with resumeUrl, pauses for clinician review, and logs audit."
+    }
+  ],
+  "activeVersion": {
+    "sameAsDraft": true
+  },
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  }
+}

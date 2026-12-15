@@ -1,0 +1,298 @@
+{
+  "name": "Escalate compliance guardrail incident (Local)",
+  "active": false,
+  "description": "Self-hosted local-portable compliance escalation sub-workflow: retrieves HIPAA/safeguarding runbooks from http://fastapi:8000/rag/runbook, evaluates deterministic severity and policy violations, pauses for Compliance HITL sign-off, logs to SHA-256 hash-chained SQLite via http://fastapi:8000/audit, and returns structured sign-off metadata.",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodes": [
+    {
+      "id": "local-wf2-trigger",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [0, 224],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "caseId",
+              "type": "string"
+            },
+            {
+              "name": "riskLevel",
+              "type": "string"
+            },
+            {
+              "name": "phiLeakDetected",
+              "type": "boolean"
+            },
+            {
+              "name": "urgentClinicalFlag",
+              "type": "boolean"
+            },
+            {
+              "name": "ragConfidence",
+              "type": "number"
+            },
+            {
+              "name": "redactedSummary",
+              "type": "string"
+            },
+            {
+              "name": "redactedFields",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "local-wf2-rag-runbook",
+      "name": "Retrieve Compliance Runbooks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [256, 224],
+      "parameters": {
+        "method": "POST",
+        "url": "http://fastapi:8000/rag/runbook",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: [ $json.riskLevel || '', $json.redactedSummary || '', $json.redactedFields || '', $json.phiLeakDetected ? 'unredacted PHI SSN leak containment HIPAA-IR-01' : '', $json.urgentClinicalFlag ? 'urgent clinical safety escalation SEV-1 acute symptoms SAFEGUARD-02' : '', Number($json.ragConfidence ?? 1) < 0.6 ? 'low-confidence RAG mandatory human verification HITL AI-GOV-03' : '', 'immutable compliance sign-off audit log AUDIT-04' ].filter(Boolean).join(' '), top_k: 3 }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "notes": "Calls local FastAPI POST /rag/runbook (Hybrid BM25) to retrieve applicable HIPAA/safeguarding compliance runbook citations."
+    },
+    {
+      "id": "local-wf2-severity",
+      "name": "Evaluate Incident Severity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [528, 224],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const incident = $('When Executed by Another Workflow').first().json;\nconst rag = $('Retrieve Compliance Runbooks').first().json || {};\nconst citations = Array.isArray(rag.citations)\n  ? rag.citations.map((c) => c.section_id).filter(Boolean)\n  : [];\n\nconst phiLeak = Boolean(incident.phiLeakDetected);\nconst urgentFlag = Boolean(incident.urgentClinicalFlag);\nconst ragConf = Number(incident.ragConfidence ?? 0);\nconst lowConf = ragConf < 0.6;\n\nlet severity = 'SEV-3 Advisory';\nlet policyViolated = 'LOW_RAG_CONFIDENCE';\nlet recommendedDecision = 'Cleared to Proceed';\nconst reasons = [];\n\nif (phiLeak && urgentFlag) {\n  severity = 'SEV-1 Critical';\n  policyViolated = 'MULTI_POLICY_ESCALATION';\n  recommendedDecision = 'Escalate to Clinical Director';\n  reasons.push('Unredacted synthetic PHI detected alongside urgent clinical safety flags');\n} else if (urgentFlag) {\n  severity = 'SEV-1 Critical';\n  policyViolated = 'URGENT_CLINICAL_FLAG';\n  recommendedDecision = 'Escalate to Clinical Director';\n  reasons.push('Urgent clinical safety indicator requires immediate clinical director review');\n} else if (phiLeak) {\n  severity = 'SEV-2 High';\n  policyViolated = 'PHI_EXPOSURE';\n  recommendedDecision = 'Hold for Redaction Audit';\n  reasons.push('Synthetic PHI exposure (' + (incident.redactedFields || 'PHI') + ') requires redaction containment audit');\n} else if (lowConf) {\n  severity = 'SEV-3 Advisory';\n  policyViolated = 'LOW_RAG_CONFIDENCE';\n  recommendedDecision = 'Cleared to Proceed';\n  reasons.push('RAG retrieval confidence (' + ragConf + ') below 0.60 threshold requires human verification');\n} else {\n  severity = 'SEV-3 Advisory';\n  policyViolated = 'LOW_RAG_CONFIDENCE';\n  recommendedDecision = 'Cleared to Proceed';\n  reasons.push('Non-Green risk level (' + (incident.riskLevel || 'Yellow') + ') routed for compliance verification');\n}\n\nconst citationText = citations.length > 0 ? citations.join(', ') : '[AUDIT-04]';\nconst mitigationSummary = reasons.join('; ') + '. Applicable runbooks: ' + citationText + '.';\nconst suffix = String(Date.now()).slice(-6);\nconst incidentId = 'INC-' + (incident.caseId || 'UNKNOWN') + '-' + suffix;\n\nreturn [\n  {\n    json: {\n      incidentId,\n      caseId: incident.caseId || '',\n      riskLevel: incident.riskLevel || 'Yellow',\n      phiLeakDetected: phiLeak,\n      urgentClinicalFlag: urgentFlag,\n      ragConfidence: ragConf,\n      redactedFields: incident.redactedFields || 'none',\n      runbookCitations: citations,\n      severity,\n      policyViolated,\n      mitigationSummary,\n      recommendedDecision\n    }\n  }\n];"
+      },
+      "notes": "Deterministic compliance guardrail evaluator assigning SEV-1..3, policyViolated, and cited mitigationSummary from FastAPI /rag/runbook results."
+    },
+    {
+      "id": "local-wf2-hitl",
+      "name": "Compliance HITL Sign-Off",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [800, 224],
+      "parameters": {
+        "resume": "form",
+        "incomingAuthentication": "none",
+        "formTitle": "={{ \"Compliance Escalation Sign-Off: \" + $(\"Evaluate Incident Severity\").first().json.incidentId }}",
+        "formDescription": "={{ \"Case: \" + $(\"Evaluate Incident Severity\").first().json.caseId + \" | Severity: \" + $(\"Evaluate Incident Severity\").first().json.severity + \" | Policy: \" + $(\"Evaluate Incident Severity\").first().json.policyViolated + \" | Runbooks: \" + $(\"Evaluate Incident Severity\").first().json.runbookCitations.join(\", \") + \" | Mitigation: \" + $(\"Evaluate Incident Severity\").first().json.mitigationSummary }}",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Compliance Decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Cleared to Proceed"
+                  },
+                  {
+                    "option": "Hold for Redaction Audit"
+                  },
+                  {
+                    "option": "Escalate to Clinical Director"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Compliance Reviewer",
+              "fieldType": "text",
+              "placeholder": "e.g. A. Rivera (Compliance Officer)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Compliance Rationale",
+              "fieldType": "textarea",
+              "placeholder": "Document sign-off rationale and containment steps",
+              "requiredField": false
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 24,
+        "resumeUnit": "hours"
+      },
+      "notes": "Pauses escalation for human compliance officer sign-off before logging and returning complianceDecision to the main triage workflow.",
+      "webhookId": "local-compliance-hitl-signoff"
+    },
+    {
+      "id": "local-wf2-audit",
+      "name": "Log Compliance Incident",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1056, 224],
+      "parameters": {
+        "method": "POST",
+        "url": "http://fastapi:8000/audit",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ case_id: $(\"Evaluate Incident Severity\").first().json.caseId, record_type: \"compliance\", triage_tier: null, risk_level: $(\"Evaluate Incident Severity\").first().json.riskLevel, phi_leak_detected: $(\"Evaluate Incident Severity\").first().json.phiLeakDetected, rag_confidence: $(\"Evaluate Incident Severity\").first().json.ragConfidence, citations: $(\"Evaluate Incident Severity\").first().json.runbookCitations, escalated: true, compliance_decision: $(\"Compliance HITL Sign-Off\").first().json[\"Compliance Decision\"] || $(\"Evaluate Incident Severity\").first().json.recommendedDecision, hitl_decision: null, reviewer_name: $(\"Compliance HITL Sign-Off\").first().json[\"Compliance Reviewer\"] || \"Pending Compliance Officer\", reviewer_notes: $(\"Compliance HITL Sign-Off\").first().json[\"Compliance Rationale\"] || $(\"Evaluate Incident Severity\").first().json.mitigationSummary }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "onError": "stopWorkflow",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "notes": "Appends compliance escalation sign-off to local FastAPI SHA-256 hash-chained SQLite audit log."
+    },
+    {
+      "id": "local-wf2-return",
+      "name": "Return Compliance Sign-Off",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [1312, 224],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "incident-id",
+              "name": "incidentId",
+              "value": "={{ $(\"Evaluate Incident Severity\").first().json.incidentId }}",
+              "type": "string"
+            },
+            {
+              "id": "severity",
+              "name": "severity",
+              "value": "={{ $(\"Evaluate Incident Severity\").first().json.severity }}",
+              "type": "string"
+            },
+            {
+              "id": "policy-violated",
+              "name": "policyViolated",
+              "value": "={{ $(\"Evaluate Incident Severity\").first().json.policyViolated }}",
+              "type": "string"
+            },
+            {
+              "id": "runbook-citations",
+              "name": "runbookCitations",
+              "value": "={{ $(\"Evaluate Incident Severity\").first().json.runbookCitations }}",
+              "type": "array"
+            },
+            {
+              "id": "compliance-decision",
+              "name": "complianceDecision",
+              "value": "={{ $(\"Compliance HITL Sign-Off\").first().json[\"Compliance Decision\"] || $(\"Evaluate Incident Severity\").first().json.recommendedDecision }}",
+              "type": "string"
+            },
+            {
+              "id": "compliance-reviewer",
+              "name": "complianceReviewer",
+              "value": "={{ $(\"Compliance HITL Sign-Off\").first().json[\"Compliance Reviewer\"] || \"Pending Compliance Officer\" }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "notes": "Explicit sub-workflow return boundary matching the Cloud sub-workflow contract."
+    },
+    {
+      "id": "local-wf2-sticky-1",
+      "name": "Sticky Note Runbook RAG",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [192, 112],
+      "parameters": {
+        "content": "### Local Runbook RAG & Severity Gate\nRetrieves HIPAA/safeguarding runbooks via `http://fastapi:8000/rag/runbook` and assigns SEV-1..3 deterministically.",
+        "color": 5,
+        "height": 272,
+        "width": 528
+      }
+    },
+    {
+      "id": "local-wf2-sticky-2",
+      "name": "Sticky Note Compliance HITL",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [752, 112],
+      "parameters": {
+        "content": "### Compliance HITL & Hash-Chained Audit\nPauses for compliance officer sign-off, logs to `http://fastapi:8000/audit`, and returns structured contract.",
+        "color": 4,
+        "height": 272,
+        "width": 736
+      }
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Compliance Runbooks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Compliance Runbooks": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Incident Severity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Incident Severity": {
+      "main": [
+        [
+          {
+            "node": "Compliance HITL Sign-Off",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compliance HITL Sign-Off": {
+      "main": [
+        [
+          {
+            "node": "Log Compliance Incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Compliance Incident": {
+      "main": [
+        [
+          {
+            "node": "Return Compliance Sign-Off",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
