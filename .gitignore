@@ -1,0 +1,26 @@
+# Python virtual environment
+.venv/
+venv/
+ENV/
+
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables and secrets
+.env
+*.local
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Development & tools artifacts
+.superpowers/
+graphify-out/
+.DS_Store

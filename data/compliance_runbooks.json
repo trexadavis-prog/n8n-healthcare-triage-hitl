@@ -1,0 +1,73 @@
+[
+  {
+    "section_id": "[HIPAA-IR-01]",
+    "title": "Unredacted PHI Intake Containment",
+    "category": "Data Privacy & HIPAA Incident Response",
+    "keywords": [
+      "unredacted",
+      "SSN",
+      "PHI",
+      "leak",
+      "containment",
+      "incident response",
+      "HIPAA-IR-01",
+      "breach containment",
+      "redaction failure",
+      "protected health information",
+      "data privacy"
+    ],
+    "content": "When unredacted protected health information (PHI)—including direct identifiers such as Social Security Numbers (SSN), full dates of birth (DOB), medical record numbers (MRN), phone numbers, or unencrypted clinical narratives—is detected in intake channels or external payload submissions, triage coordinators must immediately trigger containment protocols under HIPAA-IR-01. Automated ingestion into external LLM prompts must be quarantined immediately, automated masking and tokenization applied, and a privacy incident report logged. The affected record is routed to compliance for verification and exposure scope assessment before any clinical workflow processing resumes."
+  },
+  {
+    "section_id": "[SAFEGUARD-02]",
+    "title": "Urgent Clinical Safety Escalation",
+    "category": "Clinical Safeguarding & Duty of Care",
+    "keywords": [
+      "urgent clinical safety escalation",
+      "clinical safety",
+      "SEV-1",
+      "acute symptoms",
+      "clinical emergency",
+      "safeguarding",
+      "immediate escalation",
+      "crisis intervention",
+      "duty of care",
+      "SAFEGUARD-02"
+    ],
+    "content": "In accordance with patient safeguarding and duty of care standards, any intake narrative or communication manifesting urgent clinical symptoms—such as acute chest pain, respiratory distress, active suicidal ideation or self-harm risk, severe neurological deficits, or immediate life-threatening distress—must be designated as a SEV-1 Critical Clinical Safety Escalation. Standard accommodation triage queues must be interrupted immediately. The system must dispatch urgent notifications to on-call clinical supervisory personnel, flag emergency services contact protocols, and freeze non-urgent administrative routing until clinical safety clearance is documented."
+  },
+  {
+    "section_id": "[AI-GOV-03]",
+    "title": "Low-Confidence RAG Mandatory Human Verification",
+    "category": "AI Governance & Algorithmic Guardrails",
+    "keywords": [
+      "low-confidence RAG",
+      "mandatory human verification",
+      "human in the loop",
+      "HITL",
+      "hallucination prevention",
+      "algorithmic guardrail",
+      "AI governance",
+      "AI-GOV-03",
+      "confidence threshold"
+    ],
+    "content": "To prevent algorithmic bias, ungrounded hallucinations, and misrouting in automated healthcare workflows, AI governance policy mandates that any retrieval-augmented generation (RAG) output yielding a confidence score below 0.60 (or semantic relevance failure against official guidelines) must enforce a mandatory Human-in-the-Loop (HITL) verification gate. Automated tier assignment is marked provisional with a 'Yellow / Missing Docs or Low Confidence' risk classification, and automated notifications or decision dispatches are blocked until an authorized triage specialist reviews and validates the case evidence."
+  },
+  {
+    "section_id": "[AUDIT-04]",
+    "title": "Immutable Compliance Sign-Off & Retention",
+    "category": "Compliance Auditing & Records Retention",
+    "keywords": [
+      "immutable compliance sign-off",
+      "audit log",
+      "records retention",
+      "hash chain",
+      "SHA-256",
+      "non-repudiation",
+      "compliance verification",
+      "regulatory audit",
+      "AUDIT-04"
+    ],
+    "content": "All triage determinations, redactor transformations, risk classifications, compliance escalations, and human-in-the-loop decisions must be captured in an immutable, append-only audit trail conforming to HIPAA Security Rule 45 CFR § 164.312(b). Audit entries must record the case identifier, timestamp, agent/model identity, RAG citations, compliance sign-offs, and reviewer rationales cryptographically linked via SHA-256 hash chaining to ensure tamper-evident non-repudiation. Audit ledgers must be retained for a minimum statutory period of six years."
+  }
+]

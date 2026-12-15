@@ -1,0 +1,96 @@
+[
+  {
+    "section_id": "[ADA-101]",
+    "title": "Reasonable Accommodation Documentation",
+    "category": "Documentation & Verification",
+    "keywords": [
+      "reasonable accommodation",
+      "documentation",
+      "clinical referral",
+      "medical verification",
+      "disability verification",
+      "provider letter",
+      "intake assessment"
+    ],
+    "content": "Under Title II and Title III guidelines for reasonable accommodation verification, applicants requesting clinical, administrative, or environmental modifications must supply supportive documentation from a licensed healthcare provider or authorized clinician. The verification must describe the functional limitations of the impairment and demonstrate how the requested accommodation alleviates barriers without creating an undue administrative or financial burden. Routine accommodations must be backed by a current referral letter, treatment plan summary, or clinical evaluation completed within the preceding twenty-four months."
+  },
+  {
+    "section_id": "[ADA-204]",
+    "title": "Extended Scheduling & Testing Windows",
+    "category": "Scheduling Accommodations",
+    "keywords": [
+      "extended scheduling",
+      "extended appointment scheduling",
+      "testing windows",
+      "flexible timing",
+      "scheduling accommodations",
+      "appointment duration",
+      "fatigue management",
+      "exam accommodation"
+    ],
+    "content": "For applicants experiencing chronic cognitive, sensory, or physical stamina limitations, extended appointment scheduling and flexible testing windows are recognized reasonable accommodations under ADA regulatory guidance. Approved accommodations may include up to double the standard appointment duration (2x time), designated rest intervals during multidisciplinary consultations, scheduled afternoon slots to accommodate medication onset cycles, and guaranteed advance notice for procedure scheduling to prevent clinical decompensation."
+  },
+  {
+    "section_id": "[CMS-302]",
+    "title": "Non-Emergency Medical Transportation",
+    "category": "Transportation & Mobility",
+    "keywords": [
+      "non-emergency medical transportation",
+      "mobility transport",
+      "transportation assistance",
+      "wheelchair accessible",
+      "curb to curb transit",
+      "transit accommodation",
+      "travel assistance",
+      "CMS-302"
+    ],
+    "content": "Under CMS Medicaid and Medicare administrative standards, non-emergency medical transportation (NEMT) is an eligible supportive accommodation for beneficiaries with demonstrated mobility, neurological, or cognitive impairments that preclude the safe use of standard public transit. Qualifying transport services include curb-to-curb wheelchair-accessible vans, non-emergency stretcher vehicles, and direct transit voucher coordination for designated clinical treatment centers, therapy visits, and scheduled diagnostic evaluations."
+  },
+  {
+    "section_id": "[CMS-310]",
+    "title": "Expedited Clinical Referral Criteria",
+    "category": "Clinical Prioritization",
+    "keywords": [
+      "expedited clinical referral criteria",
+      "urgent referral",
+      "accelerated triage",
+      "clinical prioritization",
+      "rapid review",
+      "fast track",
+      "CMS-310",
+      "time sensitive referral"
+    ],
+    "content": "CMS clinical prioritization protocols mandate expedited intake triage within twenty-four to forty-eight hours when an applicant presents with acute physiological progression, impending interruption of essential medication regimens, scheduled surgical interventions requiring immediate clearance, or severe behavioral health destabilization. Triage coordinators must flag expedited cases for immediate supervisory clinical review, bypass standard batch processing queues, and establish direct communication with referring clinicians."
+  },
+  {
+    "section_id": "[CMS-405]",
+    "title": "Incomplete Referral Hold & Missing Docs Request",
+    "category": "Referral Processing",
+    "keywords": [
+      "incomplete referral hold",
+      "missing docs request",
+      "insufficient documentation",
+      "administrative hold",
+      "pending documentation",
+      "deficiency notice",
+      "request missing documents",
+      "CMS-405"
+    ],
+    "content": "When an intake referral lacks required clinical records, standardized diagnostic assessments, provider signatures, or explicit accommodation specifications, the case must be placed on administrative hold under CMS-405 protocols. Triage personnel must issue a formal Missing Documentation Request detailing the exact deficient items to the applicant and referring provider within two business days. The case remains in a pending-clarification status with a mandatory fourteen-calendar-day cure period before administrative closure."
+  },
+  {
+    "section_id": "[ADA-501]",
+    "title": "Interactive Process & Interim Support",
+    "category": "Accommodation Coordination",
+    "keywords": [
+      "interactive process",
+      "interim support",
+      "collaborative review",
+      "provisional accommodation",
+      "communication protocol",
+      "temporary adjustment",
+      "ADA-501"
+    ],
+    "content": "ADA Title I and Title II regulations require covered entities to engage in a good-faith interactive process with the applicant once an accommodation request has been submitted. Where comprehensive documentation review or specialized clinical evaluations require extended timeframes, coordinators must evaluate and offer reasonable interim support measures (such as temporary scheduling adjustments, provisional ergonomic aids, or remote check-ins) to safeguard applicant participation during ongoing administrative deliberation."
+  }
+]

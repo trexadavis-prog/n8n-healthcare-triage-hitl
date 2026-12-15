@@ -1,0 +1,8 @@
+{
+  "caseId": "CASE-2026-002",
+  "intakeChannel": "email",
+  "applicantAlias": "Patient-B",
+  "rawNotes": "Applicant sent a brief informal inquiry stating they need unspecified special arrangements for clinic visits. No medical records, diagnostic evaluations, or provider referral documents were provided. Needs clarification on eligibility requirements.",
+  "requestedAccommodation": "Unspecified clinic visit assistance",
+  "documentsAttached": []
+}

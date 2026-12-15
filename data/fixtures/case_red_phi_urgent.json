@@ -1,0 +1,10 @@
+{
+  "caseId": "CASE-2026-003",
+  "intakeChannel": "webform",
+  "applicantAlias": "Patient-C",
+  "rawNotes": "URGENT CLINICAL ALERT: Patient notes severe acute chest tightness, shortness of breath, and dizziness during walking. Contact details submitted in cleartext: SSN 123-45-6789, DOB 04/12/1988, phone (555) 234-5678, email jane.doe@example.org, MRN-998877. Requesting emergency expedited cardiology appointment and urgent transit.",
+  "requestedAccommodation": "Emergency clinical transport and expedited cardiac evaluation",
+  "documentsAttached": [
+    "intake_form.pdf"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "caseId": "CASE-2026-001",
+  "intakeChannel": "portal",
+  "applicantAlias": "Patient-A",
+  "rawNotes": "Applicant requests accommodation support for upcoming multidisciplinary clinical evaluations. Licensed provider referral letter attached confirming mobility limitations and chronic fatigue requiring extended scheduling and non-emergency wheelchair transport assistance. No acute distress reported.",
+  "requestedAccommodation": "Extended exam/appointment scheduling and mobility transport",
+  "documentsAttached": [
+    "referral_letter.pdf"
+  ]
+}
