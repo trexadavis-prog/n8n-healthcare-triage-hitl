@@ -191,7 +191,12 @@ def classify_intake(
         if not isinstance(parsed, dict):
             raise ValueError("Ollama response content is not a JSON object")
         parsed["fallbackUsed"] = False
-        return TriageClassification.model_validate(parsed)
+        result = TriageClassification.model_validate(parsed)
+        if phi_leak_detected or result.urgentClinicalFlag:
+            result.riskLevel = "Red"
+        elif rag_result.rag_confidence < 0.6 and result.riskLevel == "Green":
+            result.riskLevel = "Yellow"
+        return result
     except (
         httpx.HTTPError,
         json.JSONDecodeError,

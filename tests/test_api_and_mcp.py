@@ -201,6 +201,89 @@ def test_classify_valid_ollama_json_response(
     assert "[ADA-101]" in result.citedSummary
 
 
+def test_classify_enforces_post_validation_safety_floor(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def _mock_ollama_json(payload_json: str) -> None:
+        mock_response = MagicMock()
+        mock_response.raise_for_status.return_value = None
+        mock_response.json.return_value = {"message": {"content": payload_json}}
+        monkeypatch.setattr(httpx, "post", lambda *args, **kwargs: mock_response)
+
+    high_conf_rag = RetrievalResult(
+        citations=[
+            CitationChunk(
+                section_id="[ADA-101]",
+                title="Reasonable Accommodation",
+                category="ADA",
+                content="Mobility accommodations require provider referral.",
+                score=5.2,
+            )
+        ],
+        rag_confidence=0.85,
+        formatted_context="### [ADA-101] Reasonable Accommodation",
+    )
+    low_conf_rag = RetrievalResult(
+        citations=[],
+        rag_confidence=0.35,
+        formatted_context="",
+    )
+
+    # 1. Model returns Green despite phi_leak_detected=True -> enforced Red
+    _mock_ollama_json(
+        '{"triageTier": "Routine", "riskLevel": "Green", '
+        '"urgentClinicalFlag": false, '
+        '"citedSummary": "Summary [ADA-101].", '
+        '"missingDocuments": [], '
+        '"recommendedAction": "Proceed."}'
+    )
+    phi_res = classify_intake(
+        redacted_notes="Redacted [REDACTED_SSN] in intake.",
+        requested_accommodation="Extended scheduling",
+        documents_attached=["referral.pdf"],
+        rag_result=high_conf_rag,
+        phi_leak_detected=True,
+    )
+    assert phi_res.riskLevel == "Red"
+    assert phi_res.fallbackUsed is False
+
+    # 2. Model returns Yellow despite urgentClinicalFlag=True -> enforced Red
+    _mock_ollama_json(
+        '{"triageTier": "Expedited", "riskLevel": "Yellow", '
+        '"urgentClinicalFlag": true, '
+        '"citedSummary": "Urgent case [ADA-101].", '
+        '"missingDocuments": [], '
+        '"recommendedAction": "Expedite."}'
+    )
+    urgent_res = classify_intake(
+        redacted_notes="Severe acute chest tightness.",
+        requested_accommodation="Emergency cardiac evaluation",
+        documents_attached=["intake.pdf"],
+        rag_result=high_conf_rag,
+        phi_leak_detected=False,
+    )
+    assert urgent_res.riskLevel == "Red"
+    assert urgent_res.fallbackUsed is False
+
+    # 3. Model returns Green despite low rag_confidence (< 0.6) -> enforced Yellow
+    _mock_ollama_json(
+        '{"triageTier": "Routine", "riskLevel": "Green", '
+        '"urgentClinicalFlag": false, '
+        '"citedSummary": "Low confidence summary.", '
+        '"missingDocuments": [], '
+        '"recommendedAction": "Review."}'
+    )
+    low_conf_res = classify_intake(
+        redacted_notes="Unusual accommodation request.",
+        requested_accommodation="Custom support",
+        documents_attached=["note.pdf"],
+        rag_result=low_conf_rag,
+        phi_leak_detected=False,
+    )
+    assert low_conf_res.riskLevel == "Yellow"
+    assert low_conf_res.fallbackUsed is False
+
+
 def test_audit_post_get_and_mcp_tools(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
