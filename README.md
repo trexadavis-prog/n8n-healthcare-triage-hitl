@@ -153,8 +153,40 @@ AUDIT_DB_PATH=./data/audit.db .venv/bin/python -m app.mcp_server
 
 ---
 
+## Project Structure
+
+```text
+n8n-healthcare-triage-hitl/
+├── app/
+│   ├── main.py          # FastAPI microservice (/redact, /rag/*, /triage/classify, /audit)
+│   ├── redactor.py      # Deterministic synthetic PHI redactor (SSN, DOB, MRN, phone, email)
+│   ├── rag.py           # Hybrid BM25 + keyword retriever with citations & confidence scoring
+│   ├── llm.py           # Local Ollama (qwen2.5-coder:3b) classifier with safety floor & fallback
+│   ├── audit.py         # Append-only SHA-256 hash-chained SQLite audit store
+│   └── mcp_server.py    # Read-only stdio MCP server for compliance audit queries
+├── data/
+│   ├── eligibility_guidelines.json   # Public CMS/ADA guideline chunks with section IDs
+│   ├── compliance_runbooks.json      # Public HIPAA/safeguarding incident runbooks
+│   └── fixtures/                     # Synthetic Green, Yellow, and Red test cases
+├── tests/               # 18 pytest unit and integration tests
+├── workflows/
+│   ├── cloud/           # Exported n8n Cloud workflow JSONs
+│   └── local/           # Zero-Cloud-dependency self-hosted n8n workflow JSONs
+├── compose.yaml         # Podman / Docker Compose stack (n8n + FastAPI -> host Ollama)
+└── Dockerfile           # FastAPI container image
+```
+
+---
+
 ## Development & Tests
 
 ```bash
 .venv/bin/pytest -v
 ```
+
+---
+
+## Author
+
+**Trex Davis** — AI & Workflow Developer  
+[LinkedIn](https://www.linkedin.com/in/trex-d) • [GitHub](https://github.com/trexadavis-prog)
